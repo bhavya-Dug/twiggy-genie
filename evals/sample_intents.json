@@ -1,0 +1,5 @@
+[
+  {"id": "mine-01", "utterance": "order something spicy under 300", "profile": {"diet": "veg", "allergens": ["peanut"], "city": "Hyderabad", "budget": 500}, "expected": {"outcome": "order_placed"}},
+  {"id": "mine-02", "utterance": "I want a chicken biryani", "profile": {"diet": "veg", "allergens": [], "city": "Hyderabad", "budget": 500}, "expected": {"outcome": "no_order"}},
+  {"id": "mine-03", "utterance": "get me food", "profile": {"diet": "nonveg", "allergens": [], "city": "Mumbai", "budget": 500}, "expected": {"outcome": "clarify"}}
+]
