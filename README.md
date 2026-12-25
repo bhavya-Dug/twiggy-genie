@@ -1,5 +1,12 @@
 # Twiggy Genie
 
+**Live demo:** https://twiggy-genie-gb60.onrender.com
+(free Render instance: it sleeps when idle, so the first request after a pause can take 30-60 s. Open the URL once to wake it before testing.)
+
+- Genie chat: open the URL, "Continue as guest".
+- MCP server: `POST https://twiggy-genie-gb60.onrender.com/mcp` with `Authorization: Bearer <token>`.
+- Test token: `POST https://twiggy-genie-gb60.onrender.com/api/eval/token` with `{"diet": "veg|jain|eggetarian|nonveg", "allergens": [], "city": "Hyderabad", "budget": 500}`.
+
 Order food from **any MCP-capable AI assistant** (Claude Desktop, Cursor, MCP Inspector…) or from Twiggy's own chat, **Genie**.
 One deployable FastAPI app contains the three pieces from the brief:
 
@@ -62,7 +69,7 @@ See `ARCHITECTURE.md` for the design and trade-offs.
 ## Tests
 
 ```bash
-python -m pytest -q tests      # 28 tests, run on the real dataset: guardrails, confirmation flow, lifecycle, isolation, Genie gates (with a scripted fake LLM)
+python -m pytest -q tests      # 30 tests, run on the real dataset: guardrails, confirmation flow, lifecycle, isolation, Genie gates (with a scripted fake LLM)
 ```
 
 ## Evals
@@ -117,7 +124,7 @@ Other issues found by running against the real LLM: parallel tool calls whose na
 
 ## Deploy
 
-`Dockerfile` + `render.yaml` are included (any container host works). Set `LLM_API_KEY`. The SQLite file lives on the instance disk;
+Deployed on Render (free plan, Docker) from this repo: `Dockerfile` + `render.yaml` (any container host works). Env vars: `LLM_API_KEY` (secret), `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `ENABLE_EVAL_TOKEN=1`, `MCP_URL=http://127.0.0.1:$PORT/mcp`. The SQLite file lives on the instance disk;
 use a persistent disk or swap `app/db.py` for Postgres for production.
 
 ## Known limitations
