@@ -131,6 +131,39 @@ Earlier, while building, a real failure on intent 5 ("10 paneer biryanis", Pune)
 the prompt now makes it search at most twice more with broader terms and propose the closest safe dish (with the requested quantity in the cart, clearly labelled as a substitute) and still wait for the user's yes.
 Other issues found by running against the real LLM: parallel tool calls whose names were glued together (Gemini sends them all at index 0), confirmation ids expiring (5 min) when the LLM was overloaded, and Gemini 503/429 handling (retry, then a fallback model).
 
+## Test logins
+
+No password is needed for testing. Three ways in:
+
+* **Web app, guest:** open the live URL and press *Try as a guest* (veg, peanut allergy, Hyderabad, budget 500). The profile can be changed under *Profile*.
+* **Fresh user per test (what an automated grader should use):** `POST /api/eval/token` with `{"diet": "...", "allergens": [...], "city": "...", "budget": 500}` returns `{"token": "tw_..."}`, valid as the MCP bearer token and as `Authorization: Bearer` on the REST API. Every call creates an isolated user with an empty cart.
+* **Normal accounts:** sign up with email and password in the web app (or `POST /api/auth/signup`).
+
+## Feature status
+
+| Item | Status |
+|---|---|
+| M1 auth and profile (diet, allergens, city, budget, address) | done |
+| M2 commerce API (filters, ETA, closed restaurants, order lifecycle simulator) | done |
+| M3 MCP server (`/mcp`, Streamable HTTP, typed schemas, bearer token per user) | done |
+| M4 Genie agent (multi-turn, one clarifying question, preview then "yes") | done |
+| M5 guardrails in code (allergen, diet, over 2,000 rupees asks again, injection) | done |
+| M6 evals (40 intents, success, violations, tool calls, latency, cost) | done, results above |
+| G1 streaming and tool trace | done |
+| G2 preference memory ("my usual") | done |
+| G3 live order tracking (SSE) | done |
+| Bonus: voice (browser speech), Hinglish, time-of-day suggestions, group orders | done |
+| Bonus: weather-based suggestions | not built |
+
+**MCP client verification.** The server was exercised by three independent clients: Genie's own MCP client (the official Python SDK, over HTTP), plain `POST /mcp` JSON-RPC calls (curl / PowerShell) against the live deployment, and the official **MCP Inspector CLI (v0.17.2)** against the same code: `tools/list` returns all 9 tools and `tools/call search_restaurants` returns results. Honest note: the Inspector *web UIs* we tried (v1.0.9 and v2.20) failed inside the Inspector itself (its proxy could not connect, and v2.20 threw `Cannot read properties of undefined (reading 'bind')` during OAuth discovery before sending a request to our server), so we did not get a screenshot from a desktop client UI. Claude Desktop and Cursor config snippets above are standard but were not run by us.
+
+## AI usage log
+
+* **Claude (Anthropic), used as a coding assistant in chat:** drafted most of the code (services, guardrails, MCP server, agent loop, eval harness, group orders, UI), tests, README and ARCHITECTURE. The developer ran everything locally, reported the real errors and outputs back, chose the trade-offs, deployed to Render and GitHub, and ran the evals.
+* **Where the assistant was corrected by running it:** Gemini quirks (thought signatures, parallel tool calls glued together, 503/429 handling), the `clear_existing` cart bug found in free-form testing, the unrelated-substitute bug (idli for noodles), and the vague-request and junk-reply failures from the first eval run (see Agent results).
+* **At runtime:** the Genie agent uses Gemini (`gemini-3.5-flash-lite`, fallback `gemini-flash-latest`) through its OpenAI-compatible endpoint. Safety does not depend on it: allergen, diet, confirmation-id and injection checks run in code.
+* No keys or personal data are in the repo or its history (`.env` is git-ignored; `.env.example` has placeholders).
+
 ## Deploy
 
 Deployed on Render (free plan, Docker) from this repo: `Dockerfile` + `render.yaml` (any container host works). Env vars: `LLM_API_KEY` (secret), `LLM_MODEL`, `LLM_FALLBACK_MODEL`, `ENABLE_EVAL_TOKEN=1`, `MCP_URL=http://127.0.0.1:$PORT/mcp`. The SQLite file lives on the instance disk;
