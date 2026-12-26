@@ -96,3 +96,11 @@ def test_high_value_needs_second_yes(servers):
     assert not r1["ok"] and "above" in r1["result"] and not any(e["type"] == "order_placed" for e in e1)
     e2 = _chat(t, "yes")
     assert any(e["type"] == "order_placed" for e in e2)
+
+
+def test_junk_reply_is_nudged_once(servers):
+    t = _token()
+    evs = _chat(t, "JUNKREPLY chicken biryani")
+    text = "".join(e.get("text", "") for e in evs if e["type"] == "token")
+    assert "shall i place it" in text.lower()                      # model recovered after the nudge
+    assert evs[-1]["type"] == "done"

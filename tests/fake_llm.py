@@ -36,6 +36,9 @@ async def chat(req: Request):
 
     if user_text.strip().lower() in ("yes", "yes please", "confirm"):
         out = _tool("place_order", {"confirmation_id": "model_guess"}) if n == 0 else _text("Placed!")
+    elif "JUNKREPLY" in user_text or any("JUNKREPLY" in str(m["content"]) for m in msgs if m["role"] == "user"):
+        nudged = any(m["role"] == "user" and str(m["content"]).startswith("(system)") for m in msgs)
+        out = _text("]}") if not nudged else _text("Here you go, shall I place it?")
     elif "PREMATURE" in user_text:
         steps = ["search", "add", "preview", "place"]
         out = {0: lambda: _tool("search_restaurants", {"veg_only": True, "limit": 3}),

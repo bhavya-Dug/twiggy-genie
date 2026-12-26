@@ -254,3 +254,16 @@ def test_usual_orders_memory(mkuser):
     d = _cart_one(u)
     svc.place_order(u, svc.preview_order(u)["confirmation_id"])
     assert svc.usual_orders(u)["usual_items"][0]["dish_id"] == d["id"]
+
+
+def test_clear_existing_empties_cart_even_in_same_restaurant(mkuser):
+    u = mkuser(diet="nonveg", allergens=[])
+    rows = db.q("SELECT d.* FROM dishes d JOIN restaurants r ON r.id=d.restaurant_id WHERE r.is_open=1 AND d.available=1 "
+                "AND d.restaurant_id=(SELECT d2.restaurant_id FROM dishes d2 JOIN restaurants r2 ON r2.id=d2.restaurant_id "
+                "WHERE r2.is_open=1 GROUP BY d2.restaurant_id HAVING COUNT(*)>=2 LIMIT 1) LIMIT 2")
+    a, b = rows[0], rows[1]
+    svc.add_to_cart(u, a["id"])
+    svc.add_to_cart(u, b["id"])
+    assert len(svc.view_cart(u)["items"]) == 2                                   # plain add keeps both
+    cart = svc.add_to_cart(u, b["id"], quantity=1, replace=True, clear_existing=True)
+    assert [i["dish_id"] for i in cart["items"]] == [b["id"]]                    # clear_existing drops the old one

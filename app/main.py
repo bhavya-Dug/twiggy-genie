@@ -17,6 +17,7 @@ from . import config, db, seed
 from . import services as svc
 from .mcp_server import build_app as build_mcp_app
 from .mcp_server import mcp
+from .groups import router as groups_router
 
 _mcp_asgi = build_mcp_app()  # must exist before lifespan so the session manager is created
 
@@ -247,6 +248,9 @@ async def api_chat(b: ChatReq, request: Request, authorization: Optional[str] = 
 
     return StreamingResponse(gen(), media_type="text/event-stream",
                              headers={"Cache-Control": "no-cache", "X-Accel-Buffering": "no"})
+
+
+app.include_router(groups_router)          # group orders: /api/groups/*, /g/{code}
 
 
 @app.get("/")

@@ -40,6 +40,7 @@
 <header>
   <div class="logo">T</div><h1>Genie <span class="mute" style="font-weight:400">· Twiggy</span></h1>
   <span class="sp"></span><span class="pill" id="who">not signed in</span>
+  <button class="ghost" id="groupBtn" hidden title="Share a link; friends add dishes">👥 Group order</button><button class="ghost" id="mergeBtn" hidden title="Put everything friends added into your cart">Merge group</button>
   <button class="ghost" id="profileBtn" hidden>Profile</button><button class="ghost" id="outBtn" hidden>Sign out</button>
 </header>
 
@@ -204,11 +205,27 @@ if(!SR) $('#mic').hidden=true; else {
 function speakOut(t){ if(!speak||!window.speechSynthesis) return; const u=new SpeechSynthesisUtterance(t.replace(/[*_`#]/g,'')); u.lang=navigator.language||'en-IN'; speechSynthesis.cancel(); speechSynthesis.speak(u); }
 $('#speakTgl').onclick=()=>{ speak=!speak; $('#speakTgl').textContent=speak?'🔊':'🔈'; if(!speak) speechSynthesis.cancel(); };
 
+// ---------- group orders (friends add dishes from a shared link; the host merges them into the cart)
+$('#groupBtn').onclick=async()=>{
+  const r=await api('/api/groups',{method:'POST',body:'{}'}); const d=await r.json();
+  if(!r.ok){ sys('⚠ '+(d.message||d.detail||'Could not start a group order')); return; }
+  const url=location.origin+d.path; localStorage.setItem('tw_group',d.code); $('#mergeBtn').hidden=false;
+  sys(`👥 Group order from ${d.restaurant}. Share this link: ${url}  Then press "Merge group" to pull everyone's picks into your cart.`);
+  try{ await navigator.clipboard.writeText(url); sys('Link copied to clipboard.'); }catch(e){}
+};
+$('#mergeBtn').onclick=async()=>{
+  const code=localStorage.getItem('tw_group'); if(!code) return;
+  const r=await api(`/api/groups/${code}/merge`,{method:'POST'}); const d=await r.json();
+  if(!r.ok){ sys('⚠ '+(d.message||d.detail||'Could not merge')); if(d.error==='GROUP_CLOSED'||d.error==='NOT_FOUND'||d.error==='GROUP_EXPIRED'){ localStorage.removeItem('tw_group'); $('#mergeBtn').hidden=true; } return; }
+  localStorage.removeItem('tw_group'); $('#mergeBtn').hidden=true; renderCart(d); sys('✅ Group picks merged into your cart.');
+  send('Show my cart preview');
+};
+
 // ---------- boot
 async function boot(){
   if(!token){ setMode('in'); $('#auth').showModal(); return; }
   const r=await api('/api/me'); if(!r.ok){ localStorage.removeItem('tw_token'); token=null; return boot(); }
-  user=await r.json(); showWho(); $('#profileBtn').hidden=false; $('#outBtn').hidden=false;
+  user=await r.json(); showWho(); $('#profileBtn').hidden=false; $('#outBtn').hidden=false; $('#groupBtn').hidden=false; $('#mergeBtn').hidden=!localStorage.getItem('tw_group');
   chat.innerHTML=''; history=[];
   sys('Hi! I\'m Genie. Tell me what you feel like eating; I know your diet and allergies already.');
   const [c,u]=await Promise.all([api('/api/cart').then(r=>r.json()),api('/api/usual').then(r=>r.json())]); renderCart(c);

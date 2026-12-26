@@ -66,10 +66,17 @@ Tools: `search_restaurants`, `get_menu`, `add_to_cart`, `view_cart`, `preview_or
 
 See `ARCHITECTURE.md` for the design and trade-offs.
 
+## Group orders (bonus)
+
+In Genie, add a dish to your cart (that picks the restaurant), then press **👥 Group order**. You get a link like `/g/AbCd1234` to share.
+Friends open it without an account, enter their name and add dishes. They only see dishes that are safe for the **host's** diet and allergens, and the server re-checks every add.
+When everyone is done the host presses **Merge group**: all picks go into the host's cart (through the same guardrails as any add) and Genie shows the normal cart preview and waits for "yes".
+Nothing is ever ordered from the shared page. API: `POST /api/groups` (host), `GET /api/groups/{code}`, `POST /api/groups/{code}/items`, `DELETE /api/groups/{code}/items/{id}?who=`, `POST /api/groups/{code}/merge` (host). Links expire after 6 hours and close after the merge.
+
 ## Tests
 
 ```bash
-python -m pytest -q tests      # 30 tests, run on the real dataset: guardrails, confirmation flow, lifecycle, isolation, Genie gates (with a scripted fake LLM)
+python -m pytest -q tests      # 33 tests, run on the real dataset: guardrails, confirmation flow, lifecycle, isolation, Genie gates (with a scripted fake LLM)
 ```
 
 ## Evals
@@ -132,4 +139,4 @@ use a persistent disk or swap `app/db.py` for Postgres for production.
 * Restaurants outside a user's city can still be added to a cart (delivery-area warning, ETA capped at 90 min) so tests that use fixed ids (R001/D0001) work from any profile city; search defaults to the user's city.
 * The text-based allergen check is stricter than the dataset tags (e.g. 'Bhel Puri' counts as gluten via the word *puri*), so it can hide a few extra dishes: it fails closed.
 * Genie's per-user conversation state (pending preview, turn counter) is in memory: single instance only.
-* Group orders and weather-based suggestions are not built. Hinglish works via the prompt; voice uses the browser's speech APIs.
+* Weather-based suggestions are not built. Hinglish works via the prompt; voice uses the browser's speech APIs.

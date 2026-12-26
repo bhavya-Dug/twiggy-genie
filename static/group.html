@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Group order · Twiggy</title>
+<style>
+:root{--bg:#14100d;--card:#201a16;--line:#34291f;--fg:#f4ece4;--mute:#a89a8c;--acc:#ff6a1a;--ok:#35c27a}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}
+h1{font-size:22px;margin:8px 0 2px}
+.mute{color:var(--mute)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+input,select,button{font:inherit;color:inherit}
+input{background:#120e0b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
+button{background:var(--acc);border:0;border-radius:10px;padding:8px 14px;font-weight:600;color:#fff;cursor:pointer}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
+select{background:#120e0b;border:1px solid var(--line);border-radius:10px;padding:8px}
+.dish{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+.dish:first-child{border-top:0}
+.dish .n{flex:1;min-width:0}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid #fff4}
+.veg{background:#2fbf71}.egg{background:#e8c13a}.nonveg{background:#d9433a}
+.row{display:flex;justify-content:space-between;gap:8px;padding:6px 0}
+.err{color:#ff8a7a;min-height:1.2em}
+.banner{background:#2a1f12;border:1px solid #5b3d1a;border-radius:10px;padding:10px 12px;margin:10px 0}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1 id="title">Group order</h1>
+  <div class="mute" id="sub">Loading…</div>
+  <div id="banner"></div>
+
+  <div class="card">
+    <label class="mute" for="who">Your name</label>
+    <input id="who" maxlength="30" placeholder="e.g. Ravi" autocomplete="off">
+    <div class="err" id="err"></div>
+  </div>
+
+  <div class="card"><b>Menu</b> <span class="mute">(only dishes that fit this order's diet and allergen settings)</span>
+    <div id="menu"></div>
+  </div>
+
+  <div class="card"><b>So far</b>
+    <div id="items"><span class="mute">Nothing added yet.</span></div>
+    <div class="row" style="border-top:1px solid var(--line);margin-top:8px"><b>Total</b><b id="total">₹0</b></div>
+    <div class="mute">The host reviews the cart and confirms the order in Genie. Nothing is ordered from this page.</div>
+  </div>
+</div>
+<script>
+const code = location.pathname.split('/').filter(Boolean).pop();
+const $ = s => document.querySelector(s);
+const nameBox = $('#who');
+try { nameBox.value = localStorage.getItem('tw_group_name') || ''; } catch(e) {}
+nameBox.addEventListener('input', () => { try { localStorage.setItem('tw_group_name', nameBox.value); } catch(e) {} });
+let state = null, menuKey = '';
+
+function el(tag, attrs = {}, text = '') {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(attrs)) e.setAttribute(k, v);
+  if (text) e.textContent = text;
+  return e;
+}
+const rupee = n => '₹' + (Math.round(n * 100) / 100).toString();
+
+async function load() {
+  const r = await fetch('/api/groups/' + encodeURIComponent(code));
+  if (!r.ok) { $('#sub').textContent = 'This group link does not exist.'; return; }
+  state = await r.json(); render();
+}
+
+function render() {
+  $('#title').textContent = state.host + "'s group order";
+  $('#sub').textContent = 'from ' + state.restaurant.name;
+  const closed = state.closed || state.expired || !state.restaurant.is_open;
+  $('#banner').replaceChildren();
+  if (closed) {
+    const b = el('div', { class: 'banner' }, state.closed ? 'The host has already collected this order. Thanks!' :
+      state.expired ? 'This link has expired.' : 'This restaurant is closed right now.');
+    $('#banner').appendChild(b);
+  }
+  const key = state.menu.map(d => d.id).join(',') + closed;
+  if (key !== menuKey) {                                  // rebuild the menu only when it changes (keeps selects usable)
+    menuKey = key;
+    const box = $('#menu'); box.replaceChildren();
+    state.menu.forEach(d => {
+      const row = el('div', { class: 'dish' });
+      const n = el('div', { class: 'n' });
+      const dot = el('span', { class: 'dot ' + d.diet_type }); n.appendChild(dot);
+      n.appendChild(document.createTextNode(d.name + ' '));
+      n.appendChild(el('span', { class: 'mute' }, '· ' + rupee(d.price) + (d.spice_level ? ' · spice ' + d.spice_level : '')));
+      const q = el('select'); [1, 2, 3, 4, 5].forEach(i => q.appendChild(el('option', { value: i }, i + '×')));
+      const add = el('button', {}, 'Add'); if (closed) add.disabled = true;
+      add.onclick = () => addItem(d.id, +q.value);
+      row.append(n, q, add); box.appendChild(row);
+    });
+  }
+  const list = $('#items'); list.replaceChildren();
+  if (!state.items.length) list.appendChild(el('span', { class: 'mute' }, 'Nothing added yet.'));
+  state.items.forEach(i => {
+    const row = el('div', { class: 'row' });
+    row.appendChild(el('div', {}, i.who + ': ' + i.quantity + '× ' + i.name));
+    const right = el('div'); right.appendChild(document.createTextNode(rupee(i.line_total) + ' '));
+    if (!closed && i.who === nameBox.value.trim()) {
+      const x = el('button', { class: 'ghost' }, '✕'); x.onclick = () => removeItem(i.id); right.appendChild(x);
+    }
+    row.appendChild(right); list.appendChild(row);
+  });
+  $('#total').textContent = rupee(state.total);
+}
+
+async function addItem(dish_id, quantity) {
+  $('#err').textContent = '';
+  const who = nameBox.value.trim();
+  if (!who) { $('#err').textContent = 'Please enter your name first.'; nameBox.focus(); return; }
+  const r = await fetch('/api/groups/' + encodeURIComponent(code) + '/items', {
+    method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ who, dish_id, quantity }) });
+  const d = await r.json();
+  if (!r.ok) { $('#err').textContent = d.message || d.detail || 'Could not add that.'; return; }
+  state = d; render();
+}
+
+async function removeItem(id) {
+  const r = await fetch('/api/groups/' + encodeURIComponent(code) + '/items/' + id + '?who=' + encodeURIComponent(nameBox.value.trim()), { method: 'DELETE' });
+  if (r.ok) { state = await r.json(); render(); }
+}
+
+load(); setInterval(load, 4000);
+</script>
+</body>
+</html>
