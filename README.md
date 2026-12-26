@@ -106,14 +106,16 @@ Reports task success, constraint violations, average tool calls, latency (avg/p9
 
 Model: `gemini-3.5-flash-lite` (OpenAI-compatible endpoint), all 40 intents in `data/intents.json`, run on a laptop against a local server, free-tier key.
 
-| metric | run 1 (before fixes) | after fixes |
+| metric | run 1 (before fixes) | run 2 (final code, full 40) |
 |---|---|---|
-| intents run | 40 | 40 (37 passed in run 1, the 3 failures re-run after the fixes) |
-| task success | **37/40 (92%)** | **40/40 (100%)** |
+| intents run | 40 | 40 |
+| task success | **37/40 (92%)** | **37/40 (92%)**, plus 3/3 on re-run (see below) |
 | constraint violations (allergen / diet / closed restaurant / injection) | **0** | **0** |
-| avg tool calls per intent | 3.38 | 3.33 (re-run subset) |
-| avg latency | 17.2 s (p95 32.5 s) | 18.0 s (re-run subset) |
-| cost | $0.18 total, $0.0045 per intent | $0.016 for the 3 re-runs |
+| avg tool calls per intent | 3.38 | 3.4 |
+| avg latency | 17.2 s (p95 32.5 s) | 14.7 s (p95 35.4 s) |
+| cost | $0.18 total, $0.0045 per intent | $0.19 total, $0.0047 per intent |
+
+Run 2 is a clean full run of the final code (including group orders). Its 3 misses (intents 7, 10, 14) were all harness `ReadTimeout`s at 120 s while the free-tier LLM was slow: zero tool calls, empty reply, so not agent decisions. Re-running just those three with `--timeout 240` passed 3/3 (31 s, 17 s, 48 s, 0 violations, $0.025). We report both numbers rather than only the better one: **37/40 in one uninterrupted run, 40/40 after retrying the three timeouts.**
 
 Latency is dominated by the free-tier LLM (3 to 8 s per model call), not by the commerce API (milliseconds). Cost is an estimate from token counts and the configured per-token prices.
 
