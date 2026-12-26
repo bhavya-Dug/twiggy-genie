@@ -5,26 +5,31 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Group order · Twiggy</title>
 <style>
-:root{--bg:#14100d;--card:#201a16;--line:#34291f;--fg:#f4ece4;--mute:#a89a8c;--acc:#ff6a1a;--ok:#35c27a}
+:root{--bg:#120c10;--card:rgba(40,26,33,.85);--line:#4a3341;--fg:#fbeee6;--mute:#b79f93;--acc:#ff5a1f;--ok:#35c27a;--grad:linear-gradient(135deg,#ff7a18,#ff2d78)}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 system-ui,Segoe UI,Roboto,sans-serif}
-.wrap{max-width:760px;margin:0 auto;padding:16px}
-h1{font-size:22px;margin:8px 0 2px}
+body{margin:0;color:var(--fg);font:16px/1.5 system-ui,Segoe UI,Roboto,sans-serif;min-height:100vh;
+ background:radial-gradient(800px 480px at 5% -10%,rgba(255,122,24,.30),transparent 60%),radial-gradient(700px 480px at 100% 0%,rgba(255,45,120,.24),transparent 55%),radial-gradient(700px 500px at 50% 115%,rgba(255,183,3,.16),transparent 60%),var(--bg);background-attachment:fixed}
+.wrap{max-width:760px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:26px;margin:8px 0 2px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
 .mute{color:var(--mute)}
-.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px;margin:14px 0}
+.card{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;padding:16px;margin:16px 0;box-shadow:0 10px 34px rgba(255,45,120,.14);animation:pop .3s ease-out}
+@keyframes pop{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
 input,select,button{font:inherit;color:inherit}
-input{background:#120e0b;border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%}
-button{background:var(--acc);border:0;border-radius:10px;padding:8px 14px;font-weight:600;color:#fff;cursor:pointer}
-button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg)}
-select{background:#120e0b;border:1px solid var(--line);border-radius:10px;padding:8px}
-.dish{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--line)}
+input{background:#190f15;border:1px solid var(--line);border-radius:14px;padding:11px 14px;width:100%;outline:0;transition:border-color .15s,box-shadow .15s}
+input:focus{border-color:var(--acc);box-shadow:0 0 0 4px rgba(255,90,31,.18)}
+button{background:var(--grad);border:0;border-radius:12px;padding:9px 18px;font-weight:700;color:#fff;cursor:pointer;box-shadow:0 4px 14px rgba(255,45,120,.28);transition:transform .15s,filter .15s}
+button:hover{transform:translateY(-1px);filter:brightness(1.08)}
+button:active{transform:scale(.97)}
+button.ghost{background:transparent;border:1px solid var(--line);color:var(--fg);box-shadow:none}
+select{background:#190f15;border:1px solid var(--line);border-radius:12px;padding:8px}
+.dish{display:flex;gap:10px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
 .dish:first-child{border-top:0}
 .dish .n{flex:1;min-width:0}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;border:1px solid #fff4}
 .veg{background:#2fbf71}.egg{background:#e8c13a}.nonveg{background:#d9433a}
 .row{display:flex;justify-content:space-between;gap:8px;padding:6px 0}
 .err{color:#ff8a7a;min-height:1.2em}
-.banner{background:#2a1f12;border:1px solid #5b3d1a;border-radius:10px;padding:10px 12px;margin:10px 0}
+.banner{background:rgba(255,122,24,.12);border:1px solid #7a4a2a;border-radius:14px;padding:11px 14px;margin:10px 0}
 </style>
 </head>
 <body>
