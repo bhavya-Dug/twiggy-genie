@@ -5,38 +5,86 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Genie · Twiggy</title>
 <style>
-  :root{--bg:#fff8f1;--card:#fff;--ink:#2a1d14;--mute:#8a7667;--brand:#ff5a1f;--brand2:#ffb703;--line:#f0e2d4;--ok:#1a9e5c;--bad:#d0342c;--tool:#f6efe7}
-  @media (prefers-color-scheme:dark){:root{--bg:#17110d;--card:#221a14;--ink:#f6ece3;--mute:#a99685;--line:#3a2d23;--tool:#2c2219}}
-  *{box-sizing:border-box} body{margin:0;font:15px/1.45 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:var(--card)}
-  header h1{font-size:18px;margin:0} header .logo{width:30px;height:30px;border-radius:9px;background:linear-gradient(135deg,var(--brand),var(--brand2));display:grid;place-items:center;color:#fff;font-weight:800}
-  header .sp{flex:1} .pill{font-size:12px;color:var(--mute);border:1px solid var(--line);border-radius:99px;padding:3px 10px}
-  button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:8px 14px;background:var(--brand);color:#fff} button.ghost{background:transparent;color:var(--ink);border:1px solid var(--line)}
-  button:disabled{opacity:.5;cursor:default}
-  main{display:grid;grid-template-columns:1fr 330px;gap:14px;max-width:1150px;margin:14px auto;padding:0 14px;height:calc(100vh - 76px)}
-  @media (max-width:850px){main{grid-template-columns:1fr;height:auto}}
-  .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;min-height:0}
-  #chat{flex:1;overflow:auto;padding:16px;display:flex;flex-direction:column;gap:10px;min-height:340px}
-  .msg{max-width:86%;padding:9px 13px;border-radius:14px;white-space:pre-wrap;word-wrap:break-word}
-  .user{align-self:flex-end;background:var(--brand);color:#fff;border-bottom-right-radius:4px}
-  .bot{align-self:flex-start;background:var(--tool);border-bottom-left-radius:4px}
-  .sys{align-self:center;font-size:13px;color:var(--mute)}
-  .trace{align-self:flex-start;max-width:92%;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:6px 10px;color:var(--mute)}
-  .trace summary{cursor:pointer;list-style:none} .trace .ok{color:var(--ok)} .trace .bad{color:var(--bad)} .trace pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
-  form#composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line)}
-  form#composer input{flex:1;font:inherit;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-  .chips{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 10px} .chips button{background:var(--tool);color:var(--ink);font-size:13px;padding:5px 10px;border-radius:99px}
-  aside .panel{margin-bottom:14px} .h{padding:12px 14px;border-bottom:1px solid var(--line);font-weight:700;display:flex;justify-content:space-between}
-  .body{padding:12px 14px;font-size:14px} .row{display:flex;justify-content:space-between;gap:8px;margin:4px 0} .mute{color:var(--mute)}
-  .total{font-weight:800;font-size:17px;border-top:1px solid var(--line);padding-top:8px;margin-top:8px}
+  :root{--bg:#fff6ee;--card:rgba(255,255,255,.86);--ink:#2a1d14;--mute:#8a7667;--brand:#ff5a1f;--brand2:#ff2d78;--gold:#ffb703;--line:#f3dfcd;--ok:#16a870;--bad:#d0342c;--tool:#fff0e2;--shadow:0 8px 28px rgba(255,90,31,.12);--grad:linear-gradient(135deg,#ff7a18,#ff2d78)}
+  @media (prefers-color-scheme:dark){:root{--bg:#120c10;--card:rgba(36,24,30,.82);--ink:#fbeee6;--mute:#b79f93;--line:#43303a;--tool:#2f1f27;--shadow:0 10px 34px rgba(255,45,120,.14)}}
+  *{box-sizing:border-box}
+  body{margin:0;font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:var(--ink);min-height:100vh;
+    background:radial-gradient(900px 500px at 8% -10%,rgba(255,122,24,.28),transparent 60%),radial-gradient(800px 520px at 100% 0%,rgba(255,45,120,.20),transparent 55%),radial-gradient(700px 500px at 50% 110%,rgba(255,183,3,.20),transparent 60%),var(--bg);background-attachment:fixed}
+  header{display:flex;align-items:center;gap:10px;padding:12px 20px;border-bottom:1px solid var(--line);background:var(--card);backdrop-filter:blur(14px);position:sticky;top:0;z-index:5}
+  header h1{font-size:19px;margin:0;letter-spacing:.2px}
+  header .logo{width:36px;height:36px;border-radius:12px;background:var(--grad);display:grid;place-items:center;color:#fff;font-weight:800;box-shadow:0 6px 16px rgba(255,45,120,.35);animation:bob 3s ease-in-out infinite}
+  @keyframes bob{0%,100%{transform:translateY(0) rotate(-3deg)}50%{transform:translateY(-3px) rotate(3deg)}}
+  header .sp{flex:1}
+  .pill{font-size:12px;color:var(--ink);background:var(--tool);border:1px solid var(--line);border-radius:99px;padding:4px 12px}
+  button{font:inherit;cursor:pointer;border:0;border-radius:12px;padding:9px 16px;background:var(--grad);color:#fff;font-weight:600;transition:transform .15s,box-shadow .15s,filter .15s;box-shadow:0 4px 14px rgba(255,45,120,.25)}
+  button:hover{transform:translateY(-1px);filter:brightness(1.06);box-shadow:0 8px 20px rgba(255,45,120,.32)}
+  button:active{transform:translateY(0) scale(.98)}
+  button.ghost{background:var(--card);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+  button.ghost:hover{border-color:var(--brand);box-shadow:0 4px 14px rgba(255,90,31,.18)}
+  button:disabled{opacity:.5;cursor:default;transform:none}
+  main{display:grid;grid-template-columns:1fr 340px;grid-template-rows:minmax(0,1fr);gap:16px;max-width:1180px;margin:16px auto 0;padding:0 16px;flex:1;min-height:0;width:100%;margin-bottom:16px}
+  @media (max-width:850px){main{grid-template-columns:1fr;grid-template-rows:auto;height:auto}}
+  .panel{background:var(--card);backdrop-filter:blur(12px);border:1px solid var(--line);border-radius:20px;display:flex;flex-direction:column;min-height:0;box-shadow:var(--shadow);overflow:hidden}
+  #chat{flex:1;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:10px;min-height:340px;scroll-behavior:smooth}
+  .msg{max-width:86%;padding:10px 14px;border-radius:18px;white-space:pre-wrap;word-wrap:break-word;animation:pop .25s ease-out}
+  @keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}to{opacity:1;transform:none}}
+  .user{align-self:flex-end;background:var(--grad);color:#fff;border-bottom-right-radius:5px;box-shadow:0 6px 16px rgba(255,45,120,.25)}
+  .bot{align-self:flex-start;background:var(--tool);border:1px solid var(--line);border-bottom-left-radius:5px}
+  .bot b{color:var(--brand)}
+  .sys{align-self:center;font-size:13px;color:var(--mute);background:var(--tool);border-radius:99px;padding:3px 12px;animation:pop .25s ease-out;max-width:92%;text-align:center;word-break:break-word}
+  .trace{align-self:flex-start;max-width:92%;font:12px/1.4 ui-monospace,Menlo,Consolas,monospace;background:var(--card);border:1px dashed var(--brand);border-radius:12px;padding:6px 11px;color:var(--mute);animation:pop .25s ease-out}
+  .trace summary{cursor:pointer;list-style:none} .trace .ok{color:var(--ok);font-weight:700} .trace .bad{color:var(--bad);font-weight:700} .trace pre{margin:6px 0 0;white-space:pre-wrap;word-break:break-all;max-height:160px;overflow:auto}
+  form#composer{display:flex;gap:8px;padding:12px;border-top:1px solid var(--line);background:var(--card)}
+  form#composer input{flex:1;font:inherit;padding:11px 14px;border-radius:14px;border:1px solid var(--line);background:var(--bg);color:var(--ink);outline:0;transition:border-color .15s,box-shadow .15s}
+  form#composer input:focus{border-color:var(--brand);box-shadow:0 0 0 4px rgba(255,90,31,.16)}
+  .chips{display:flex;gap:7px;flex-wrap:wrap;padding:0 12px 10px}
+  .chips button{background:var(--tool);color:var(--ink);font-size:13px;font-weight:500;padding:6px 12px;border-radius:99px;border:1px solid var(--line);box-shadow:none}
+  .chips button:hover{background:var(--grad);color:#fff;border-color:transparent}
+  aside .panel{margin-bottom:16px}
+  .h{padding:13px 16px;border-bottom:1px solid var(--line);font-weight:700;display:flex;justify-content:space-between;background:linear-gradient(90deg,rgba(255,122,24,.12),rgba(255,45,120,.08))}
+  .body{padding:13px 16px;font-size:14px} .row{display:flex;justify-content:space-between;gap:8px;margin:5px 0} .mute{color:var(--mute)}
+  .total{font-weight:800;font-size:18px;border-top:1px dashed var(--line);padding-top:9px;margin-top:9px}
+  .total span:last-child{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
   .warn{color:var(--bad);font-size:13px;margin-top:6px}
-  .steps{display:flex;gap:4px;margin-top:8px} .step{flex:1;height:6px;border-radius:9px;background:var(--line)} .step.on{background:var(--ok)}
-  dialog{border:1px solid var(--line);border-radius:16px;background:var(--card);color:var(--ink);max-width:420px;width:92%}
-  dialog label{display:block;font-size:13px;color:var(--mute);margin-top:10px} dialog input,dialog select{width:100%;font:inherit;padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
-  .tabs{display:flex;gap:6px;margin-bottom:6px} .tabs button{background:var(--tool);color:var(--ink)} .tabs button.on{background:var(--brand);color:#fff}
+  .steps{display:flex;gap:5px;margin-top:10px} .step{flex:1;height:8px;border-radius:9px;background:var(--line);transition:background .4s} .step.on{background:linear-gradient(90deg,var(--gold),var(--ok))}
+  dialog{border:1px solid var(--line);border-radius:22px;background:var(--bg);color:var(--ink);max-width:430px;width:92%;box-shadow:0 24px 70px rgba(255,45,120,.28);padding:22px}
+  dialog::backdrop{background:rgba(20,8,14,.55);backdrop-filter:blur(6px)}
+  dialog label{display:block;font-size:13px;color:var(--mute);margin-top:10px}
+  dialog input,dialog select{width:100%;font:inherit;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--card);color:var(--ink);outline:0}
+  dialog input:focus,dialog select:focus{border-color:var(--brand);box-shadow:0 0 0 3px rgba(255,90,31,.16)}
+  .tabs{display:flex;gap:6px;margin-bottom:6px} .tabs button{background:var(--tool);color:var(--ink);box-shadow:none} .tabs button.on{background:var(--grad);color:#fff}
+
+  .floaty{position:fixed;inset:0;overflow:hidden;pointer-events:none;z-index:0}
+  .floaty span{position:absolute;bottom:-60px;font-size:30px;opacity:.13;animation:rise linear infinite}
+  @keyframes rise{to{transform:translateY(-115vh) rotate(360deg)}}
+  header,main{position:relative;z-index:1}
+  header{position:sticky}
+  .hero{align-self:stretch;text-align:center;padding:22px 14px 10px;animation:pop .4s ease-out}
+  .hero .big{font-size:46px;letter-spacing:6px;animation:bob 3s ease-in-out infinite;display:inline-block}
+  .hero h2{margin:6px 0 2px;font-size:26px;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+  .hero p{margin:0 0 14px;color:var(--mute)}
+  .tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:10px}
+  .tile{background:var(--tool);color:var(--ink);border:1px solid var(--line);border-radius:18px;padding:14px 8px;font-weight:600;box-shadow:none;display:flex;flex-direction:column;gap:4px;align-items:center}
+  .tile i{font-style:normal;font-size:28px;transition:transform .2s}
+  .tile:hover{background:var(--grad);color:#fff;border-color:transparent;transform:translateY(-3px)}
+  .tile:hover i{transform:scale(1.25) rotate(-8deg)}
+  .typing{align-self:flex-start;background:var(--tool);border:1px solid var(--line);border-radius:18px;border-bottom-left-radius:5px;padding:12px 16px;display:flex;gap:5px;animation:pop .25s}
+  .typing b{width:8px;height:8px;border-radius:50%;background:var(--brand);animation:dot 1s infinite}
+  .typing b:nth-child(2){animation-delay:.15s;background:var(--brand2)} .typing b:nth-child(3){animation-delay:.3s;background:var(--gold)}
+  @keyframes dot{0%,80%,100%{transform:scale(.6);opacity:.5}40%{transform:scale(1.15);opacity:1}}
+  .confetti{position:fixed;top:-20px;z-index:99;pointer-events:none;font-size:22px;animation:fall 2.6s ease-in forwards}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg);opacity:.9}}
+  .stepl{display:flex;justify-content:space-between;font-size:20px;margin-top:8px}
+  .stepl span{opacity:.35;transition:all .3s} .stepl span.on{opacity:1;transform:scale(1.2)}
+  [hidden]{display:none!important}
+  main>section.panel{min-height:0} aside{min-height:0;overflow:auto}
+  #chat{min-height:120px}
+  body{display:flex;flex-direction:column;height:100vh}
+  @media (max-width:850px){body{height:auto;display:block} main{height:auto}}
 </style>
 </head>
 <body>
+<div class="floaty" id="floaty"></div>
 <header>
   <div class="logo">T</div><h1>Genie <span class="mute" style="font-weight:400">· Twiggy</span></h1>
   <span class="sp"></span><span class="pill" id="who">not signed in</span>
@@ -146,6 +194,10 @@ function renderCart(c){
     (c.requires_high_value_confirmation?`<div class="warn">Large order: I'll ask you to confirm twice</div>`:'')+
     c.warnings.map(w=>`<div class="warn">${esc(w)}</div>`).join('');
 }
+function fmt(t){ return esc(t).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>'); }
+function typing(){ const d=document.createElement('div'); d.className='typing'; d.innerHTML='<b></b><b></b><b></b>'; chat.appendChild(d); chat.scrollTop=chat.scrollHeight; return d; }
+function confetti(){ const E=['🎉','🍕','🍛','🥳','✨','🌶️','🍰','🎊']; for(let i=0;i<46;i++){ const c=document.createElement('div'); c.className='confetti'; c.textContent=E[i%E.length]; c.style.left=Math.random()*100+'vw'; c.style.animationDelay=(Math.random()*.8)+'s'; c.style.fontSize=(16+Math.random()*20)+'px'; document.body.appendChild(c); setTimeout(()=>c.remove(),4200); } }
+(function(){ const F=['🍕','🍔','🍛','🌮','🍜','🍩','🥗','🍣','🧁','🍟','🥘','🍦']; const f=document.getElementById('floaty'); F.forEach((e,i)=>{ const s=document.createElement('span'); s.textContent=e; s.style.left=(i*8.5+2)+'%'; s.style.animationDuration=(18+(i*7)%14)+'s'; s.style.animationDelay=(-i*3)+'s'; f.appendChild(s); }); })();
 function esc(s){ return String(s).replace(/[&<>"]/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[m])); }
 
 // ---------- live order tracking (SSE pushed into the chat)
@@ -158,6 +210,7 @@ function track(orderId){
     const o=JSON.parse(e.data), idx=ORDER.indexOf(o.status);
     $('#tracker').innerHTML=`<div><b>${o.status.replaceAll('_',' ')}</b> <span class="mute">${o.restaurant}</span></div>
       <div class="steps">${ORDER.map((s,i)=>`<div class="step ${i<=idx?'on':''}"></div>`).join('')}</div>
+      <div class="stepl">${['📝','👍','🍳','🛵','🎉'].map((e,i)=>`<span class="${i<=idx?'on':''}">${e}</span>`).join('')}</div>
       <div class="mute" style="margin-top:6px">${o.status==='DELIVERED'?'Delivered. Enjoy!':o.status==='CANCELLED'?'Cancelled':'About '+o.eta_minutes_remaining+' min left'}</div>`;
     sys(`🛵 Order ${orderId}: ${o.status.replaceAll('_',' ').toLowerCase()}`);
     if(['DELIVERED','CANCELLED'].includes(o.status)){ es.close(); speakOut(`Your order is ${o.status.toLowerCase()}`); }
@@ -167,7 +220,7 @@ function track(orderId){
 // ---------- send / stream
 async function send(text){
   if(!text.trim()||busy) return; busy=true; $('#send').disabled=true;
-  add('user', text); $('#text').value='';
+  const hh=document.querySelector('.hero'); if(hh) hh.remove(); add('user', text); $('#text').value=''; const ty=typing();
   let bot=null, buf='', reply='';
   try{
     const r = await fetch('/api/chat',{method:'POST',headers:{'content-type':'application/json',authorization:'Bearer '+token},body:JSON.stringify({message:text,history})});
@@ -178,24 +231,25 @@ async function send(text){
       let i; while((i=acc.indexOf('\n\n'))>=0){
         const raw=acc.slice(0,i); acc=acc.slice(i+2);
         const data=raw.split('\n').find(l=>l.startsWith('data:')); if(!data) continue;
-        const ev=JSON.parse(data.slice(5));
-        if(ev.type==='token'){ if(!bot) bot=add('bot',''); buf+=ev.text; reply+=ev.text; bot.textContent=buf; chat.scrollTop=chat.scrollHeight; }
+        const ev=JSON.parse(data.slice(5)); if(ev.type!=='cart') ty.remove();
+        if(ev.type==='token'){ if(!bot) bot=add('bot',''); buf+=ev.text; reply+=ev.text; bot.innerHTML=fmt(buf); chat.scrollTop=chat.scrollHeight; }
         else if(ev.type==='tool_call'){ bot=null; buf=''; traceEl(ev); }
         else if(ev.type==='tool_result'){ traceDone(ev); }
         else if(ev.type==='cart'){ renderCart(ev.cart); }
-        else if(ev.type==='order_placed'){ track(ev.order_id); }
+        else if(ev.type==='order_placed'){ track(ev.order_id); confetti(); }
         else if(ev.type==='error'){ sys('⚠ '+ev.message); }
         else if(ev.type==='done'){ sys(`${ev.tool_calls} tool call(s) · ${ev.latency_s}s`); }
       }
     }
   }catch(e){ if(e) sys('Network error'); }
-  history.push({role:'user',content:text});
+  ty.remove(); history.push({role:'user',content:text});
   if(reply.trim()){ history.push({role:'assistant',content:reply.trim()}); speakOut(reply); }
   history=history.slice(-20); busy=false; $('#send').disabled=false; $('#text').focus();
 }
 $('#composer').addEventListener('submit',e=>{e.preventDefault(); send($('#text').value);});
 const SUGGEST=["Order something spicy under ₹300 that arrives in 30 minutes","Suggest something for right now","Make it two","Yes, place it","Where is my order?","Biryani bhejo, kuch mild sa"];
-$('#chips').innerHTML=SUGGEST.map(s=>`<button type="button">${s}</button>`).join(''); $('#chips').onclick=e=>{ if(e.target.tagName==='BUTTON') send(e.target.textContent); };
+const EMO=["🌶️ ","✨ ","2️⃣ ","✅ ","🛵 ","🍛 "];
+$('#chips').innerHTML=SUGGEST.map((s,i)=>`<button type="button" data-q="${s.replace(/"/g,'&quot;')}">${EMO[i]}${s}</button>`).join(''); $('#chips').onclick=e=>{ const b=e.target.closest('button'); if(b) send(b.dataset.q); };
 
 // ---------- voice (browser speech APIs)
 const SR = window.SpeechRecognition||window.webkitSpeechRecognition;
@@ -221,13 +275,22 @@ $('#mergeBtn').onclick=async()=>{
   send('Show my cart preview');
 };
 
+function hero(){
+  const d=document.createElement('div'); d.className='hero';
+  const nm=(user&&user.name)?', '+esc(user.name.split(' ')[0]):'';
+  d.innerHTML=`<div class="big">🍕🍛🥗</div><h2>Hungry${nm}?</h2><p>I'm Genie. I already know your diet and allergies, so just tell me the mood.</p>
+   <div class="tiles">${[['🌶️','Something spicy','Order something spicy under ₹300'],['🍛','Biryani time','Order a biryani for me'],['🥗','Light and healthy','Suggest something light and healthy'],['🍰','Sweet tooth','Suggest a dessert'],['⚡','Under 30 min','Suggest something that arrives in under 30 minutes']].map(t=>`<button type="button" class="tile" data-q="${t[2]}"><i>${t[0]}</i>${t[1]}</button>`).join('')}</div>`;
+  d.onclick=e=>{ const b=e.target.closest('.tile'); if(b){ d.remove(); send(b.dataset.q); } };
+  chat.appendChild(d);
+}
+
 // ---------- boot
 async function boot(){
   if(!token){ setMode('in'); $('#auth').showModal(); return; }
   const r=await api('/api/me'); if(!r.ok){ localStorage.removeItem('tw_token'); token=null; return boot(); }
   user=await r.json(); showWho(); $('#profileBtn').hidden=false; $('#outBtn').hidden=false; $('#groupBtn').hidden=false; $('#mergeBtn').hidden=!localStorage.getItem('tw_group');
   chat.innerHTML=''; history=[];
-  sys('Hi! I\'m Genie. Tell me what you feel like eating; I know your diet and allergies already.');
+  hero();
   const [c,u]=await Promise.all([api('/api/cart').then(r=>r.json()),api('/api/usual').then(r=>r.json())]); renderCart(c);
   if(u&&u.restaurant_name) sys(`Your usual: ${u.usual_items.map(i=>i.quantity+'× '+i.name).join(', ')} from ${u.restaurant_name}. Say "my usual" to reorder.`);
   const orders=await api('/api/orders').then(r=>r.json()); const active=orders.find(o=>!['DELIVERED','CANCELLED'].includes(o.status)); if(active) track(active.order_id);
